@@ -149,7 +149,7 @@ Each function is called with one argument: BASE-TEXT."
     (delete-windows-on buf)))
 
 (defun ktn--cleanup-headword ()
-  (when-let ((hw (ktn--headword-current)))
+  (when-let* ((hw (ktn--headword-current)))
     (when (overlayp (ktn-headword-headword-overlay hw))
       (delete-overlay (ktn-headword-headword-overlay hw))
       (setf (ktn-headword-headword-overlay hw) nil))
@@ -670,7 +670,7 @@ Each function is called with one argument: BASE-TEXT."
   (interactive)
   (let ((d (or delta 1)))
     ;; いま入力中の見出し語が辞書に存在すれば（送り仮名が未入力のときだけ）
-    (when-let ((hw (ktn--headword-current)))
+    (when-let* ((hw (ktn--headword-current)))
       (when (string-empty-p (ktn-headword-okuri-roma-first hw))
         (let* ((raw-input (ktn--current-input-string hw)))
           (unless (ktn-headword-completion-base hw)
