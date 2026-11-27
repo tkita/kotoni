@@ -184,7 +184,8 @@
 ;;;
 
 (defun ktn--insert-paren (opstr)
-  "Insert corresponding closing bracket for OPSTR if `ktn-auto-insert-paren' is enabled."
+  "Insert corresponding closing bracket for OPSTR if
+ `ktn-auto-insert-paren' is enabled."
   (when-let* ((paren (assoc opstr ktn-auto-paren-string-alist))
               (close-str (cdr paren)))
     (unless (string= close-str (char-to-string (following-char)))
@@ -341,16 +342,16 @@
 
      ;; 大文字は「まだ変換境界前なら小文字として扱う」
      (is-upper
-      (let ((res (ktn--apply-roma-to-headword hw input-str)))
-        (ktn--update-inline-display)))
+      (ktn--apply-roma-to-headword hw input-str)
+      (ktn--update-inline-display))
 
      ;; 送り仮名入力中
      ((not (string-empty-p (ktn-headword-okuri-roma-first hw)))
-      (let ((res (ktn--apply-roma-to-okuri hw input-str)))
-        (when (and (string-empty-p (ktn-headword-okuri-roma-buffer hw))
-                   (not (string-empty-p (ktn-headword-okuri-buffer hw)))
-                   start-henkan-fn)
-          (funcall start-henkan-fn))))
+      (ktn--apply-roma-to-okuri hw input-str)
+      (when (and (string-empty-p (ktn-headword-okuri-roma-buffer hw))
+                 (not (string-empty-p (ktn-headword-okuri-buffer hw)))
+                 start-henkan-fn)
+        (funcall start-henkan-fn)))
 
      ;; 先に `w o' 「を」の特別処理
      (is-wo
