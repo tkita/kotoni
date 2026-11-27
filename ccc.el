@@ -1,4 +1,4 @@
-;;; ccc.el --- buffer local cursor color control library
+;;; ccc.el --- buffer local cursor color control library -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2000 Masatake YAMATO <masata-y@is.aist-nara.ac.jp>
 ;; Copyright (C) 2001, 2002, 2004, 2005,
@@ -225,9 +225,15 @@ This function is the same as `facemenu-color-equal'"
 
 (defun ccc-set-foreground-color-buffer-local (arg)
   (if arg
-      (setq ccc-buffer-local-foreground-color (ccc-current-foreground-color))
-    (set-foreground-color (ccc-frame-foreground-color))
-    (setq ccc-buffer-local-foreground-color nil)))
+      (setq ccc-buffer-local-foreground-color
+            (ccc-current-foreground-color))
+    (let ((color (ccc-frame-foreground-color)))
+      (set-foreground-color
+       (if (and (stringp color) (not (string-empty-p color)))
+           color
+         "unspecified-fg"))
+      (setq ccc-buffer-local-foreground-color nil))))
+
 
 ;;
 ;; ccc-buffer-local-background-color
@@ -257,9 +263,14 @@ This function is the same as `facemenu-color-equal'"
 
 (defun ccc-set-background-color-buffer-local (arg)
   (if arg
-      (setq ccc-buffer-local-background-color (ccc-current-background-color))
-    (set-background-color (ccc-frame-background-color))
-    (setq ccc-buffer-local-background-color nil)))
+      (setq ccc-buffer-local-background-color
+            (ccc-current-background-color))
+    (let ((color (ccc-frame-background-color)))
+      (set-background-color
+       (if (and (stringp color) (not (string-empty-p color)))
+           color
+         "unspecified-bg"))
+      (setq ccc-buffer-local-background-color nil))))
 
 (defun ccc-setup-current-colors ()
   (setq ccc-default-cursor-color (ccc-current-cursor-color)
