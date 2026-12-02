@@ -80,7 +80,7 @@ Each function is called with one argument: BASE-TEXT."
           (const :tag "child frame 版" child))
   :group 'kotoni)
 
-(defcustom ktn-enable-live-conversion t
+(defcustom ktn-enable-live-conversion nil
   "非nilの場合、▽モードで SPC 打鍵前に漢字候補を表示する。"
   :type 'boolean
   :group 'kotoni)

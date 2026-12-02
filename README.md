@@ -17,14 +17,14 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 ## 特長
 
 - 爆速:
-  * 共有辞書には Trie っぽい json 辞書を導入。結果として、補完や候補の表示で「引っ掛かり」（wait）がまったく生じません。
+  * 共有辞書には Trie っぽい json 辞書を導入。瞬時に補完や候補が表示されます。
 
 - コードの見通しが良い（はず）:
-  * 機能拡張や保守が容易。E2Eテストを同梱。
+  * 機能拡張や保守が容易（だと思う）。E2Eテストを同梱。
 
 - 自動 off 機能:
-  * プログラミング系メジャーモードにおいて、カーソル（ポイント）がコメント or 文字列の「外」に出たら、自動で off するマイナーモード `kotoni-auto.el` を同梱。
-    + (derived-mode-p 'prog-mode) が t なメジャーモードと連携
+  * プログラミング系メジャーモードにおいて、カーソル（ポイント）がコメントの外 or 文字列の外に出たら、自動で off するマイナーモード `kotoni-auto.el` を同梱。
+    + `(derived-mode-p 'prog-mode)` が `t` なメジャーモードと連携
 
 - そのほか:
   * 機能不足: DDSKK と比べ、まったく足りてません。
@@ -36,7 +36,7 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 ## 動作要件
 
 - **Emacs**: 30.1 以降
-- **依存ライブラリ**: `cl-lib`, `json`
+- **依存ライブラリ**: `cl-lib`, `json`, `ccc`
 
 ---
 
@@ -45,7 +45,7 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 従来の「行指向テキスト形式」の SKK 辞書（`SKK-JISYO.L` など）を kotoni 辞書（Trie-JSON）へ変換するためのユーティリティ
 
 ### 使い方
-1. Emacs で `skk2triejson.el` を開き (`C-x C-f skk2triejson.el`)、そのままバッファ全体を評価します (`M-x eval-buffer`)。
+1. Emacs で `skk2triejson.el` を開き (`C-x` `C-f` `skk2triejson.el`)、そのままバッファ全体を評価します (`M-x` `eval-buffer`)。
 2. scratch バッファで次の式を評価します。
 
 ```elisp
@@ -65,6 +65,12 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 
 3. 生成された JSON ファイルを `ktn-jisyo-file` に指定してください。
 
+4. 参考
+
+- kotoni で指定できる共有辞書ファイルはひとつのみです。複数の skk 辞書を活用したい場合は、上記のとおりあらかじめ統合して使用してください。
+
+- 統合処理の過程において、英字や数字、記号で始まる見出し語のエントリはスキップします。
+
 ---
 
 ## インストールと設定
@@ -82,7 +88,7 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 ;; (setq ktn-user-roma-table '(("z," . "‥") ("z." . "…")))
 
 (require 'kotoni)
-(global-set-key (kbd "C-x C-j") #'ktn-mode) ; C-x C-j で ktn-mode をトグル
+(global-set-key (kbd "C-x C-j") #'ktn-mode) ; C-x C-j で ktn-mode をトグる
 
 ;; (require 'kotoni-auto) ; 任意
 ;; (add-hook 'prog-mode-hook #'kotoni-auto-mode)
@@ -92,10 +98,12 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 
 ## 操作方法
 
-`M-x ktn-mode` または設定したキー（例: `C-x C-j`）でマイナーモードを有効化します。
+`M-x` `ktn-mode` または設定したキー（例: `C-x` `C-j`）でマイナーモードを有効化します。
 
  - skk で言う「かなモード」のみです。カナモード、全英モード、アスキーモードはありません。
-
+   * カタカナを入力したい: カタカナ変換確定は実装済み
+   * 全角の英数字を入力したい: `M-x` `fullwidth-region`
+   * ASCII を入力したい: ktn-mode を抜けましょう。
 
 ### 基本的な入力・変換
 | 操作・入力                      | 挙動                                                                   |
@@ -132,14 +140,17 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 - 見出し語の入力と連動し、辞書内の見出し語と一致するものが補完表示されます。
 
     M a t i d a ※「おだきゅう」が補完される
+
     ![comp1](img/comp1.png)
 
     M a t i d a k a ※ 補完を無視し、そのまま続けることも可。インクリメンタルに補完されます。
+
     ![comp2](img/comp2.png)
 
     M a t i d a TAB ※ `TAB` で補完を採用。`SPC` で漢字変換。
 
     M a t i d a TAB TAB ※ `SPC` ではなく、続けてもういちど `TAB` を押すと、エコーエリアに列挙されます。
+
     ![comp3](img/comp3.png)
 
     `TAB` と `S-TAB` で選択し、`SPC` で漢字変換してください。
@@ -155,7 +166,10 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 ### ライブ変換
 
 - **`ktn-enable-live-conversion`**: `t` の場合、見出し語の入力と連動し、「いま `SPC` 打鍵したら」が Child Frame で表示されます。
-![live1](img/live1.png)
+
+- 既定値: nil ※要改善のため
+
+    ![live1](img/live1.png)
 
 画面表示上は、見出し語の補完 (overlay) よりも、ライブ変換 (Child Frame) を優先しますが、`TAB` による見出し語の補完は有効です。
 
@@ -165,8 +179,8 @@ https://ja.wikipedia.org/wiki/%E7%90%B4%E4%BC%BC
 - `C-c C-c`: 入力した単語を登録して終了します。
 
 ### 囲って変換
-▽モードで見出し語を入力し、`spc` に代え、句読点でも変換が開始される。
-同様に、`spc` に代え、`(` や `[` でも変換が開始され、語句を確定した際に囲われる。
+▽モードで見出し語を入力し、`SPC` に代え、句読点でも変換が開始される。
+同様に、`SPC` に代え、`(` や `[` でも変換が開始され、語句を確定した際に囲われる。
 
     `K a n j i`
     => ▽かんじ
